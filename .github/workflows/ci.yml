@@ -57,8 +57,38 @@ jobs:
           scout-compare: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_PASSWORD != '' }}
           scout-cves: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_PASSWORD != '' }}
 
+  # The whole release pipeline short of signing and publishing: every target
+  # builds, archives and gets its SBOM, and the brew cask and nix package
+  # render, so a broken release fails the PR and not the tag.
+  snapshot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          # A build cache of its own, keyed on go.sum and the release config.
+          cache-dependency-path: |
+            go.sum
+            .goreleaser.yaml
+      - uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean --skip=sign
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ""
+
   release-please:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [snapshot]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,6 +96,7 @@ jobs:
       issues: write
       pull-requests: write
       id-token: write
+      attestations: write
     steps:
       - id: release-please
         name: Release please
@@ -78,24 +109,46 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ steps.release-please.outputs.tag_name }}
+      - if: steps.release-please.outputs.releases_created == 'true'
+        name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          # No cache in a job that publishes artifacts (cache poisoning).
+          cache: false
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Install syft
         uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Setup Cosign CLI
         uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
+      # nix-hash, for the nix package goreleaser pushes to meysam81/nur.
+      - if: steps.release-please.outputs.releases_created == 'true'
+        name: Install nix
+        uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
       # release-please already created the release with its notes; goreleaser's
       # default release mode (keep-existing) only uploads the artifacts to it.
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Goreleaser
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: "~> v2"
-          args: release --clean
+          # Brew and nix publishing start once the
+          # HOMEBREW_TAP_GITHUB_TOKEN secret is set on this repository.
+          args: release --clean ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN == '' && '--skip=homebrew,nix' || '' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      # `gh attestation verify <file> --repo meysam81/prometheus-command-timer`
+      # proves an asset was built by this workflow from this repository.
+      - if: steps.release-please.outputs.releases_created == 'true'
+        name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ./dist/checksums.txt
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Extract semver major version
         id: semver
