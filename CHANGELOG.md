@@ -1,0 +1,25 @@
+# Changelog
+
+## [1.1.8](https://github.com/meysam81/prometheus-command-timer/compare/v1.1.7...v1.1.8) (2026-12-09)
+
+
+### Build & Dependencies
+
+* **deps:** pin busybox docker tag to a46257e ([#32](https://github.com/meysam81/prometheus-command-timer/issues/32)) ([fc9aaa8](https://github.com/meysam81/prometheus-command-timer/commit/fc9aaa8717d14b995025387e904dfd8dd66693ac))
+* **deps:** update actions/checkout action to v7 ([#24](https://github.com/meysam81/prometheus-command-timer/issues/24)) ([5084e1c](https://github.com/meysam81/prometheus-command-timer/commit/5084e1cafc571d61f57f8430e3b7d0f8b6578954))
+* **deps:** update go module directive to v1.27.5 ([#29](https://github.com/meysam81/prometheus-command-timer/issues/29)) ([7b5707a](https://github.com/meysam81/prometheus-command-timer/commit/7b5707a03993ac59a4e7238d38e3a35fd8b85fae))
+* **deps:** update non-major dependencies ([#28](https://github.com/meysam81/prometheus-command-timer/issues/28)) ([42a322e](https://github.com/meysam81/prometheus-command-timer/commit/42a322e5900594c2ac6a3c643425a43b5855574a))
+* **deps:** update pre-commit hooks ([#33](https://github.com/meysam81/prometheus-command-timer/issues/33)) ([d71f19e](https://github.com/meysam81/prometheus-command-timer/commit/d71f19e93a5c5682b1406773ec7f22740b0bea2c))
+* **deps:** update sigstore/cosign-installer action to v3.10.1 ([#31](https://github.com/meysam81/prometheus-command-timer/issues/31)) ([d33494f](https://github.com/meysam81/prometheus-command-timer/commit/d33494faa0e181e0180c269173d499e2475e4839))
+* **release:** every platform, signed checksums, provenance, brew and nix ([#37](https://github.com/meysam81/prometheus-command-timer/issues/37)) ([650fd9f](https://github.com/meysam81/prometheus-command-timer/commit/650fd9f176db7644e5edb368e41e3e12196686af))
+
+
+### CI
+
+* renovate on the shared preset, release with release-please instead of semantic-release ([#26](https://github.com/meysam81/prometheus-command-timer/issues/26)) ([d06ee84](https://github.com/meysam81/prometheus-command-timer/commit/d06ee841d99baff2faedbd40cc57107d96856b39))
+* run Docker Scout on pull requests only when it can log in ([#36](https://github.com/meysam81/prometheus-command-timer/issues/36)) ([d90652b](https://github.com/meysam81/prometheus-command-timer/commit/d90652b89aa391c3f057d177d1212ed2f2d4589a))
+
+
+### Documentation
+
+* rewrite the README around the problem, add CONTRIBUTING and SECURITY ([#35](https://github.com/meysam81/prometheus-command-timer/issues/35)) ([dea3c76](https://github.com/meysam81/prometheus-command-timer/commit/dea3c7682f0eff0ad5733ee357190a71b6d8040f))
