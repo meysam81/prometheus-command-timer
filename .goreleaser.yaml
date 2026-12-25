@@ -57,18 +57,6 @@ changelog:
       - "^docs:"
       - "^test:"
 
-binary_signs:
-  - cmd: cosign
-    args:
-      - sign-blob
-      - --output-signature=${signature}
-      - --output-certificate=${certificate}
-      - ${artifact}
-      - --yes
-    certificate: '${artifact}-{{- tolower .Os }}-{{- if eq .Arch "386" }}i386{{- else }}{{ .Arch }}{{ end }}{{- if .Arm }}v{{ .Arm }}{{ end }}.pem'
-    signature: '${artifact}-{{- tolower .Os }}-{{- if eq .Arch "386" }}i386{{- else }}{{ .Arch }}{{ end }}{{- if .Arm }}v{{ .Arm }}{{ end }}.sig'
-    output: true
-
 checksum:
   name_template: checksums.txt
   algorithm: sha256
