@@ -187,19 +187,19 @@ so `restartPolicy` and `backoffLimit` still see a failure.
 
 ## Verify a download
 
-Binaries in a release are signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)
-without a long-lived key: each has a `.sig` and a `.pem` next to it, and `checksums.txt` lists the
-archive hashes.
+Releases are signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)
+without a long-lived key: `checksums.txt` lists the hash of every archive, and
+`checksums.txt.sigstore.json` is the signature over that list. Verify the list, then the download:
 
 ```sh
-tar xzf prometheus-command-timer-linux-amd64.tar.gz
-sha256sum --ignore-missing -c checksums.txt
-cosign verify-blob prometheus-command-timer \
-  --signature prometheus-command-timer-linux-amd64.sig \
-  --certificate prometheus-command-timer-linux-amd64.pem \
+cosign verify-blob --bundle checksums.txt.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github.com/meysam81/prometheus-command-timer/'
+  --certificate-identity-regexp '^https://github.com/meysam81/prometheus-command-timer/' \
+  checksums.txt
+sha256sum --ignore-missing -c checksums.txt
 ```
+
+Releases up to v1.1.6 have a `.sig` and a `.pem` per binary instead.
 
 Release images are signed too. `latest` and the other CI builds are not.
 
