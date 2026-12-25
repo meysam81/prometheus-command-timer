@@ -123,7 +123,7 @@ jobs:
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Setup Cosign CLI
-        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       # nix-hash, for the nix package goreleaser pushes to meysam81/nur.
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Install nix
